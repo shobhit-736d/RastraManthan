@@ -1,0 +1,25 @@
+{
+  "name": "rastramanthan",
+  "version": "1.0.0",
+  "description": "RastraManthan (राष्ट्र मंथन) - Professional Bilingual Digital News Media Platform",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "seed": "npm --prefix server run seed",
+    "server": "npm --prefix server start",
+    "server:dev": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "client:build": "npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "build": "npm --prefix client run build"
+  },
+  "keywords": [
+    "rastramanthan",
+    "digital-news",
+    "journalism",
+    "hindi-news",
+    "bilingual",
+    "newspaper-editorial"
+  ],
+  "author": "RastraManthan Media Network",
+  "license": "ISC"
+}
