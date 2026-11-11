@@ -44,9 +44,13 @@ exports.subscribe = async (req, res, next) => {
 
     emailService.sendNewsletterWelcome(subscriber.email, subscriber.unsubscribeToken, subscriber.languagePreference);
 
+    const confirmationMsg = emailService.isEmailEnabled()
+      ? 'Thank you for subscribing to RastraManthan! Please check your email for confirmation.'
+      : 'Thank you for subscribing to RastraManthan! Your subscription has been recorded.';
+
     res.status(201).json({
       success: true,
-      message: 'Thank you for subscribing to RastraManthan! Please check your email for confirmation.',
+      message: confirmationMsg,
     });
   } catch (error) {
     next(error);

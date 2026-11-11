@@ -29,6 +29,7 @@ import AdminVideos from '../pages/admin/AdminVideos';
 import AdminAuthors from '../pages/admin/AdminAuthors';
 import AdminAds from '../pages/admin/AdminAds';
 import AdminNewsletter from '../pages/admin/AdminNewsletter';
+import AdminContactMessages from '../pages/admin/AdminContactMessages';
 import AdminComments from '../pages/admin/AdminComments';
 import AdminAnalytics from '../pages/admin/AdminAnalytics';
 import AdminUsers from '../pages/admin/AdminUsers';
@@ -74,6 +75,7 @@ const AppRoutes = () => {
         <Route path="authors" element={<AdminAuthors />} />
         <Route path="advertisements" element={<AdminAds />} />
         <Route path="newsletter" element={<AdminNewsletter />} />
+        <Route path="inquiries" element={<AdminContactMessages />} />
         <Route path="comments" element={<AdminComments />} />
         <Route path="analytics" element={<AdminAnalytics />} />
         <Route path="users" element={<AdminUsers />} />

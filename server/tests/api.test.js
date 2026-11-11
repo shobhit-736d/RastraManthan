@@ -4,11 +4,16 @@ const request = require('supertest');
 const app = require('../app');
 const mongoose = require('mongoose');
 
-// Connect to DB before tests if not already connected
+// Connect to local DB for fast isolated unit/integration tests
 test.before(async () => {
+  process.env.NODE_ENV = 'test';
+  process.env.EMAIL_ENABLED = 'false';
+  process.env.ADMIN_EMAIL = 'shobhit.yadav.dev@gmail.com';
+  process.env.CONTACT_EMAIL = 'shobhit.yadav.dev@gmail.com';
+
   if (mongoose.connection.readyState === 0) {
-    const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/rastramanthan';
-    await mongoose.connect(uri);
+    const testUri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/rastramanthan';
+    await mongoose.connect(testUri, { serverSelectionTimeoutMS: 3000 });
   }
 });
 
@@ -114,10 +119,11 @@ test('Newsletter: Valid subscription succeeds and rejects invalid email', async 
   assert.equal(invalidRes.status, 400);
 
   // Valid subscription
+  const testEmail = `reader.${Date.now()}@example.com`;
   const validRes = await request(app)
     .post('/api/v1/newsletter/subscribe')
     .send({
-      email: 'reader.test@example.com',
+      email: testEmail,
       languagePreference: 'both',
       consent: true,
     });
@@ -128,7 +134,7 @@ test('Newsletter: Valid subscription succeeds and rejects invalid email', async 
   const dupRes = await request(app)
     .post('/api/v1/newsletter/subscribe')
     .send({
-      email: 'reader.test@example.com',
+      email: testEmail,
       languagePreference: 'both',
       consent: true,
     });
@@ -148,6 +154,59 @@ test('SEO: Dynamic XML Sitemaps render valid XML with alternate language tags', 
   assert.equal(newsSitemapRes.status, 200);
   assert.ok(newsSitemapRes.text.includes('<news:news>'));
   assert.ok(newsSitemapRes.text.includes('<news:publication>'));
+});
+
+test('Email Configuration: Runs without SMTP and does not pretend to send when EMAIL_ENABLED=false', async () => {
+  const emailService = require('../services/emailService');
+  assert.equal(emailService.isEmailEnabled(), false);
+  assert.equal(emailService.getAdminEmail(), 'shobhit.yadav.dev@gmail.com');
+  assert.equal(emailService.getContactEmail(), 'shobhit.yadav.dev@gmail.com');
+
+  const result = await emailService.sendMail({
+    to: 'reader@example.com',
+    subject: 'Test Subject',
+    text: 'Test Body',
+  });
+
+  assert.equal(result.sent, false);
+  assert.equal(result.provider, 'disabled');
+  assert.equal(result.reason, 'EMAIL_DISABLED');
+});
+
+test('Contact Form: Submissions are saved directly in MongoDB without SMTP', async () => {
+  const ContactMessage = require('../models/ContactMessage');
+
+  // Submit valid contact message
+  const res = await request(app)
+    .post('/api/v1/contact')
+    .send({
+      name: 'Ramesh Sharma',
+      email: 'ramesh.sharma@example.com',
+      subject: 'Editorial Tip: Ground Investigation',
+      message: 'I have authentic documentation regarding local civic governance infrastructure.',
+    });
+
+  assert.equal(res.status, 201);
+  assert.equal(res.body.success, true);
+  assert.ok(res.body.id);
+
+  // Verify saved in MongoDB
+  const savedDoc = await ContactMessage.findById(res.body.id);
+  assert.ok(savedDoc);
+  assert.equal(savedDoc.name, 'Ramesh Sharma');
+  assert.equal(savedDoc.email, 'ramesh.sharma@example.com');
+  assert.equal(savedDoc.status, 'unread');
+
+  // Test validation rejects empty message
+  const badRes = await request(app)
+    .post('/api/v1/contact')
+    .send({
+      name: 'Test',
+      email: 'not-an-email',
+      subject: 'Hi',
+      message: '',
+    });
+  assert.equal(badRes.status, 400);
 });
 
 test.after(async () => {

@@ -155,10 +155,10 @@ Use these credentials to sign in to the Editorial Workspace at `/admin/login`:
 | `CLOUDINARY_API_SECRET` | Optional | Cloudinary API Secret |
 | `YOUTUBE_API_KEY` | Optional | Google Cloud YouTube Data API v3 key |
 | `YOUTUBE_CHANNEL_ID` | Optional | YouTube Channel ID (CMS entries used if blank) |
-| `EMAIL_HOST` | Optional | SMTP Host (e.g. `smtp.gmail.com`) |
-| `EMAIL_PORT` | Optional | `587` |
-| `EMAIL_USER` | Optional | SMTP Username |
-| `EMAIL_PASSWORD` | Optional | SMTP Password |
+| `EMAIL_ENABLED` | Optional | Set to `false` (default: false; runs completely without SMTP) |
+| `ADMIN_EMAIL` | Optional | Contact address for editorial admin alerts (`shobhit.yadav.dev@gmail.com`) |
+| `CONTACT_EMAIL` | Optional | Public newsroom contact address (`shobhit.yadav.dev@gmail.com`) |
+| `EMAIL_FROM` | Optional | Display name & email for outgoing communication |
 
 ### Frontend (`client/.env`)
 | Variable | Required | Description |

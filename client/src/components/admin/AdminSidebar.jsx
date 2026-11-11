@@ -17,6 +17,7 @@ import {
   UserCheck,
   Settings,
   ExternalLink,
+  Inbox,
 } from 'lucide-react';
 
 const AdminSidebar = () => {
@@ -33,6 +34,7 @@ const AdminSidebar = () => {
     { label: 'Authors & Byline', path: '/admin/authors', icon: Users },
     { label: 'Advertisements', path: '/admin/advertisements', icon: Megaphone },
     { label: 'Newsletter', path: '/admin/newsletter', icon: Mail },
+    { label: 'Contact Inquiries', path: '/admin/inquiries', icon: Inbox },
     { label: 'Comments', path: '/admin/comments', icon: MessageSquare },
     { label: 'Analytics', path: '/admin/analytics', icon: BarChart3 },
   ];

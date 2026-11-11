@@ -26,6 +26,7 @@ const authorRoutes = require('./routes/authorRoutes');
 const userRoutes = require('./routes/userRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
+const contactRoutes = require('./routes/contactRoutes');
 
 const app = express();
 
@@ -113,6 +114,7 @@ app.use('/api/v1', authorRoutes);
 app.use('/api/v1', userRoutes);
 app.use('/api/v1', analyticsRoutes);
 app.use('/api/v1', settingsRoutes);
+app.use('/api/v1', contactRoutes);
 
 // 404 Route Handler for undefined endpoints
 app.use((req, res, next) => {

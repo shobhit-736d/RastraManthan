@@ -1,15 +1,47 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { MapPin, Mail, Phone, Shield, Send, CheckCircle } from 'lucide-react';
+import { MapPin, Mail, Phone, Shield, Send, CheckCircle, AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { contactService } from '../services/contactService';
 
 const ContactPage = () => {
   const { lang, t } = useLanguage();
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+  });
+  const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState(null);
 
-  const handleSubmit = (e) => {
+  const adminEmail = 'shobhit.yadav.dev@gmail.com';
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setLoading(true);
+    setError(null);
+
+    try {
+      await contactService.submitMessage(formData);
+      setSubmitted(true);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          (lang === 'hi' ? 'संदेश भेजने में त्रुटि हुई। कृपया पुनः प्रयास करें।' : 'Failed to send message. Please try again.')
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -48,48 +80,111 @@ const ContactPage = () => {
 
             <div className="flex items-center gap-3">
               <Mail size={18} className="text-rm-red shrink-0" />
-              <span>editor@rastramanthan.com (संपादक / Editorial)</span>
+              <span>{adminEmail} (संपादक / Editorial & Admin)</span>
             </div>
 
             <div className="flex items-center gap-3">
               <Mail size={18} className="text-rm-red shrink-0" />
-              <span>ads@rastramanthan.com (विज्ञापन / Advertisement)</span>
+              <span>{adminEmail} (विज्ञापन एवं साझेदारी / Business Inquiries)</span>
             </div>
           </div>
 
           {/* Quick Message Form */}
           <div className="bg-rm-bg p-5 rounded border border-rm-border">
             <h3 className="font-serif font-bold text-base text-rm-ink mb-3">
-              {lang === 'hi' ? 'संदेश भेजें' : 'Send a Message'}
+              {lang === 'hi' ? 'संपादकीय डेस्क को संदेश भेजें' : 'Send an Editorial Inquiry'}
             </h3>
             {submitted ? (
-              <div className="p-4 bg-green-50 border border-green-200 text-green-800 text-xs rounded flex items-center gap-2">
-                <CheckCircle size={16} />
-                <span>{lang === 'hi' ? 'आपका संदेश प्राप्त हो गया है। धन्यवाद!' : 'Your message has been received. Thank you!'}</span>
+              <div className="p-4 bg-green-50 border border-green-200 text-green-800 text-xs rounded flex flex-col gap-2">
+                <div className="flex items-center gap-2 font-bold">
+                  <CheckCircle size={16} />
+                  <span>
+                    {lang === 'hi'
+                      ? 'आपका संदेश सफलतापूर्वक सुरक्षित कर लिया गया है।'
+                      : 'Your inquiry has been received and saved.'}
+                  </span>
+                </div>
+                <p className="text-muted leading-relaxed">
+                  {lang === 'hi'
+                    ? 'राष्ट्र मंथन संपादकीय टीम आपके संदेश की समीक्षा करेगी।'
+                    : 'The RastraManthan editorial desk has logged your inquiry in our newsroom system.'}
+                </p>
+                <button
+                  onClick={() => setSubmitted(false)}
+                  className="mt-2 text-xs font-bold text-rm-red underline self-start"
+                >
+                  {lang === 'hi' ? 'एक और संदेश भेजें' : 'Send another inquiry'}
+                </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+                {error && (
+                  <div className="p-2.5 bg-red-50 border border-red-200 text-red-800 rounded flex items-center gap-2">
+                    <AlertCircle size={14} className="shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
                 <div>
                   <label className="block font-semibold mb-1">{lang === 'hi' ? 'नाम' : 'Name'} *</label>
-                  <input type="text" required className="w-full p-2 border border-rm-border rounded bg-white" />
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    placeholder={lang === 'hi' ? 'आपका पूरा नाम' : 'Your full name'}
+                    className="w-full p-2 border border-rm-border rounded bg-white"
+                  />
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">{lang === 'hi' ? 'ईमेल' : 'Email'} *</label>
-                  <input type="email" required className="w-full p-2 border border-rm-border rounded bg-white" />
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    placeholder="name@example.com"
+                    className="w-full p-2 border border-rm-border rounded bg-white"
+                  />
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">{lang === 'hi' ? 'विषय' : 'Subject'} *</label>
-                  <input type="text" required className="w-full p-2 border border-rm-border rounded bg-white" />
+                  <input
+                    type="text"
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    required
+                    placeholder={lang === 'hi' ? 'प्रेस विज्ञप्ति / संपादकीय सुझाव / शिकायत' : 'Editorial Tip / Press Release / Inquiry'}
+                    className="w-full p-2 border border-rm-border rounded bg-white"
+                  />
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">{lang === 'hi' ? 'संदेश' : 'Message'} *</label>
-                  <textarea rows="3" required className="w-full p-2 border border-rm-border rounded bg-white"></textarea>
+                  <textarea
+                    rows="3"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    placeholder={lang === 'hi' ? 'अपना विस्तृत संदेश लिखें...' : 'Type your detailed inquiry or editorial tip...'}
+                    className="w-full p-2 border border-rm-border rounded bg-white"
+                  ></textarea>
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2 bg-rm-red text-white font-bold rounded hover:bg-rm-red-dark transition-colors"
+                  disabled={loading}
+                  className="w-full py-2 bg-rm-red text-white font-bold rounded hover:bg-rm-red-dark transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
                 >
-                  {lang === 'hi' ? 'संदेश प्रेषित करें' : 'Send Inquiry'}
+                  {loading ? (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  ) : (
+                    <>
+                      <Send size={14} />
+                      <span>{lang === 'hi' ? 'संदेश प्रेषित करें' : 'Send Inquiry'}</span>
+                    </>
+                  )}
                 </button>
               </form>
             )}
