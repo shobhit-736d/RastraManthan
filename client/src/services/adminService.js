@@ -19,7 +19,11 @@ export const adminService = {
   updateAuthor: (id, data) => api.put(`/admin/authors/${id}`, data).then((res) => res.data),
   deleteAuthor: (id) => api.delete(`/admin/authors/${id}`).then((res) => res.data),
 
-  // Staff Users
+  // Own Credentials & Profile (All Roles)
+  updateOwnCredentials: (data) => api.put('/auth/credentials', data).then((res) => res.data),
+  changePassword: (data) => api.post('/auth/change-password', data).then((res) => res.data),
+
+  // Staff Users (Super Admin)
   getUsers: () => api.get('/admin/users').then((res) => res.data),
   createUser: (data) => api.post('/admin/users', data).then((res) => res.data),
   updateUser: (id, data) => api.patch(`/admin/users/${id}`, data).then((res) => res.data),

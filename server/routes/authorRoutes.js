@@ -8,7 +8,7 @@ router.get('/authors', authorController.getAuthors);
 router.get('/authors/:slug', authorController.getAuthorBySlug);
 
 // Admin
-router.get('/admin/authors', authenticateToken, requireRole('SUPER_ADMIN', 'EDITOR'), authorController.getAdminAuthors);
+router.get('/admin/authors', authenticateToken, requireRole('SUPER_ADMIN', 'EDITOR', 'REPORTER'), authorController.getAdminAuthors);
 router.post('/admin/authors', authenticateToken, requireRole('SUPER_ADMIN', 'EDITOR'), authorController.createAuthor);
 router.put('/admin/authors/:id', authenticateToken, requireRole('SUPER_ADMIN', 'EDITOR'), authorController.updateAuthor);
 router.delete('/admin/authors/:id', authenticateToken, requireRole('SUPER_ADMIN'), authorController.deleteAuthor);

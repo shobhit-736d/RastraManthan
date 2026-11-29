@@ -34,6 +34,7 @@ const createArticleSchema = z.object({
   isLeadStory: z.boolean().optional().default(false),
   isTrending: z.boolean().optional().default(false),
   isEditorPick: z.boolean().optional().default(false),
+  isDemoContent: z.boolean().optional().default(false),
   youtubeVideoId: z.string().optional().default(''),
   location: z.object({
     hi: z.string().optional().default('नई दिल्ली'),

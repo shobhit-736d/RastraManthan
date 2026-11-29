@@ -88,6 +88,11 @@ const articleSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    isDemoContent: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
     viewsCount: {
       type: Number,
       default: 0,

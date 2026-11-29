@@ -11,6 +11,7 @@ import NewsletterSection from '../components/common/NewsletterSection';
 import AdBanner from '../components/common/AdBanner';
 import { Newspaper, ChevronRight, Flame } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { getLocalizedArticleField } from '../utils/helpers';
 
 const HomePage = () => {
   const { lang, t } = useLanguage();
@@ -21,7 +22,7 @@ const HomePage = () => {
     let isMounted = true;
     const fetchArticles = async () => {
       try {
-        const data = await articleService.getArticles({ limit: 20 });
+        const data = await articleService.getArticles({ limit: 40 });
         if (isMounted && data.articles) {
           setArticles(data.articles);
         }
@@ -60,8 +61,11 @@ const HomePage = () => {
     (a) => a.category?.slug === 'national' || a.category?.slug === 'politics'
   );
   const upArticles = articles.filter((a) => a.category?.slug === 'uttar-pradesh');
-  const techArticles = articles.filter((a) => a.category?.slug === 'technology');
+  const techArticles = articles.filter(
+    (a) => a.category?.slug === 'technology' || a.category?.slug === 'science'
+  );
   const businessArticles = articles.filter((a) => a.category?.slug === 'business');
+  const internationalArticles = articles.filter((a) => a.category?.slug === 'international');
   const opinionArticles = articles.filter((a) => a.category?.slug === 'opinion');
 
   return (
@@ -150,6 +154,15 @@ const HomePage = () => {
         />
       )}
 
+      {internationalArticles.length > 0 && (
+        <CategoryNewsBlock
+          title={lang === 'hi' ? 'अंतरराष्ट्रीय एवं वैश्विक मामले' : 'International & Global Affairs'}
+          slug="international"
+          articles={internationalArticles}
+          aside={<AdBanner placement="footer" className="my-0" />}
+        />
+      )}
+
       {/* 6. OPINION & EDITORIAL SECTION */}
       {opinionArticles.length > 0 && (
         <section className="bg-white border-y-2 border-rm-ink p-6 my-10">
@@ -173,9 +186,13 @@ const HomePage = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {opinionArticles.slice(0, 3).map((art) => {
-              const title = lang === 'hi' ? art.translations?.hi?.title : art.translations?.en?.title;
-              const authorName = lang === 'hi' ? art.author?.name?.hi : art.author?.name?.en;
-              const designation = lang === 'hi' ? art.author?.designation?.hi : art.author?.designation?.en;
+              const title = getLocalizedArticleField(art.translations, lang, 'title') || art.slug;
+              const authorName = lang === 'hi'
+                ? (art.author?.name?.hi || art.author?.name?.en)
+                : (art.author?.name?.en || art.author?.name?.hi);
+              const designation = lang === 'hi'
+                ? (art.author?.designation?.hi || art.author?.designation?.en)
+                : (art.author?.designation?.en || art.author?.designation?.hi);
 
               return (
                 <div key={art._id} className="border-l-2 border-rm-red pl-4 py-1">

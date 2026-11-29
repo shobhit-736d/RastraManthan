@@ -1,6 +1,11 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const { loginSchema, changePasswordSchema } = require('../validators/authValidator');
+const Author = require('../models/Author');
+const {
+  loginSchema,
+  changePasswordSchema,
+  updateOwnCredentialsSchema,
+} = require('../validators/authValidator');
 const { logAudit } = require('../services/auditService');
 
 // Token generation helpers
@@ -219,8 +224,12 @@ exports.changePassword = async (req, res, next) => {
       });
     }
 
+    const { accessToken, refreshToken } = generateTokens(user);
     user.password = validatedData.newPassword;
+    user.refreshToken = refreshToken;
     await user.save();
+
+    setAuthCookies(res, accessToken, refreshToken);
 
     await logAudit({
       user,
@@ -233,6 +242,101 @@ exports.changePassword = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: 'Password updated successfully',
+      accessToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc Update currently authenticated user's own credentials & profile (SUPER_ADMIN, EDITOR, REPORTER)
+ * @route PUT /api/v1/auth/credentials
+ */
+exports.updateOwnCredentials = async (req, res, next) => {
+  try {
+    const validatedData = updateOwnCredentialsSchema.parse(req.body);
+    const user = await User.findById(req.user._id).select('+password +role +isActive');
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const emailChanged = Boolean(validatedData.email && validatedData.email !== user.email);
+    const passwordChanged = Boolean(validatedData.newPassword);
+
+    // Require currentPassword verification for sensitive credential changes (email or password)
+    if (emailChanged || passwordChanged) {
+      if (!validatedData.currentPassword) {
+        return res.status(400).json({
+          success: false,
+          message: 'Current password is required to change your login email or password.',
+        });
+      }
+      const isMatch = await user.comparePassword(validatedData.currentPassword);
+      if (!isMatch) {
+        return res.status(400).json({
+          success: false,
+          message: 'Current password is incorrect.',
+        });
+      }
+    }
+
+    if (emailChanged) {
+      const existingEmail = await User.findOne({
+        email: validatedData.email,
+        _id: { $ne: user._id },
+      }).lean();
+      if (existingEmail) {
+        return res.status(400).json({
+          success: false,
+          message: 'This email address is already registered to another staff account.',
+        });
+      }
+      user.email = validatedData.email;
+    }
+
+    if (validatedData.name !== undefined) user.name = validatedData.name;
+    if (validatedData.designation !== undefined) user.designation = validatedData.designation;
+    if (validatedData.bio !== undefined) user.bio = validatedData.bio;
+    if (passwordChanged) user.password = validatedData.newPassword;
+
+    const { accessToken, refreshToken } = generateTokens(user);
+    if (emailChanged || passwordChanged) {
+      user.refreshToken = refreshToken;
+    }
+
+    await user.save();
+
+    if (emailChanged) {
+      await Author.updateOne({ userRef: user._id }, { $set: { email: user.email } }).catch(() => {});
+    }
+
+    setAuthCookies(res, accessToken, refreshToken);
+
+    await logAudit({
+      user,
+      action: 'OWN_CREDENTIALS_UPDATED',
+      resource: 'User',
+      resourceId: user._id,
+      details: { emailChanged, passwordChanged },
+      req,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Your credentials and profile have been updated successfully.',
+      accessToken,
+      user: {
+        id: user._id,
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        avatar: user.avatar,
+        designation: user.designation,
+        bio: user.bio,
+      },
     });
   } catch (error) {
     next(error);

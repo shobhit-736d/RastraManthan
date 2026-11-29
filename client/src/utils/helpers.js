@@ -49,3 +49,22 @@ export const getShareUrls = (url, title) => {
   };
 };
 
+export const FALLBACK_EDITORIAL_IMAGE = '/images/editorial-fallback.jpg';
+
+export const getLocalizedArticleField = (translations, lang, field) => {
+  const primary = translations?.[lang]?.[field];
+  if (primary && String(primary).trim()) return primary;
+  const fallbackEn = translations?.en?.[field];
+  if (fallbackEn && String(fallbackEn).trim()) return fallbackEn;
+  const fallbackHi = translations?.hi?.[field];
+  if (fallbackHi && String(fallbackHi).trim()) return fallbackHi;
+  return '';
+};
+
+export const handleArticleImageError = (event) => {
+  const img = event.currentTarget;
+  img.onerror = null;
+  img.src = FALLBACK_EDITORIAL_IMAGE;
+};
+
+

@@ -249,6 +249,16 @@ const seedData = async () => {
         color: '#0284C7',
       },
       {
+        name: { hi: 'विज्ञान', en: 'Science' },
+        slug: 'science',
+        description: {
+          hi: 'अंतरिक्ष अनुसंधान, जलवायु विज्ञान, प्रयोगशाला नवाचार और वैज्ञानिक दृष्टिकोण।',
+          en: 'Space research, climate science, laboratory innovation, and scientific discovery.',
+        },
+        displayOrder: 10,
+        color: '#4F46E5',
+      },
+      {
         name: { hi: 'स्वास्थ्य व पर्यावरण', en: 'Health & Environment' },
         slug: 'health',
         description: {

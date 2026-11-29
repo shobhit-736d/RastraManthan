@@ -105,12 +105,12 @@ const Footer = () => {
               {t('footer.legal')}
             </h4>
             <ul className="space-y-2 text-[#A5A9B0]">
-              <li><Link to="/editorial-policy" className="hover:text-white transition-colors">{t('footer.editorialPolicy') || 'संपादकीय संहिता'}</Link></li>
+              <li><Link to="/editorial-policy" className="hover:text-white transition-colors">{lang === 'hi' ? 'संपादकीय संहिता' : 'Editorial Policy'}</Link></li>
               <li><Link to="/corrections-policy" className="hover:text-white transition-colors">{t('footer.correctionsPolicy')}</Link></li>
               <li><Link to="/privacy-policy" className="hover:text-white transition-colors">{t('footer.privacyPolicy')}</Link></li>
               <li><Link to="/terms" className="hover:text-white transition-colors">{t('footer.termsOfService')}</Link></li>
               <li><Link to="/contact#grievance" className="hover:text-white transition-colors">{t('footer.grievanceOfficer')}</Link></li>
-              <li><Link to="/admin/login" className="text-rm-muted hover:text-white transition-colors">स्टाफ लॉगिन / Staff CMS</Link></li>
+              <li><Link to="/admin/login" className="text-rm-muted hover:text-white transition-colors">{lang === 'hi' ? 'स्टाफ लॉगिन' : 'Staff CMS'}</Link></li>
             </ul>
           </div>
 

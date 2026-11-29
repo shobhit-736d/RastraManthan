@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth, getDashboardPathForRole } from '../context/AuthContext';
 
 // Public Layout & Pages
 import PublicLayout from '../layouts/PublicLayout';
@@ -34,6 +35,21 @@ import AdminComments from '../pages/admin/AdminComments';
 import AdminAnalytics from '../pages/admin/AdminAnalytics';
 import AdminUsers from '../pages/admin/AdminUsers';
 import AdminSettings from '../pages/admin/AdminSettings';
+import AdminCredentials from '../pages/admin/AdminCredentials';
+
+const RoleGuard = ({ allowedRoles, children }) => {
+  const { user } = useAuth();
+  if (!user) return null;
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to={getDashboardPathForRole(user.role)} replace />;
+  }
+  return children;
+};
+
+const AdminIndexRedirect = () => {
+  const { user } = useAuth();
+  return <Navigate to={getDashboardPathForRole(user?.role)} replace />;
+};
 
 const AppRoutes = () => {
   return (
@@ -63,23 +79,123 @@ const AppRoutes = () => {
 
       {/* 3. Protected Editorial Admin CMS Routes */}
       <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<Navigate to="/admin/dashboard" replace />} />
+        <Route index element={<AdminIndexRedirect />} />
         <Route path="dashboard" element={<AdminDashboard />} />
+        <Route
+          path="editor/dashboard"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminDashboard />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="reporter/dashboard"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR', 'REPORTER']}>
+              <AdminDashboard />
+            </RoleGuard>
+          }
+        />
+
+        {/* Shared Editorial Routes (Super Admin, Editor, Reporter) */}
         <Route path="articles" element={<AdminArticleList />} />
         <Route path="articles/create" element={<AdminArticleEditor />} />
         <Route path="articles/edit/:id" element={<AdminArticleEditor />} />
-        <Route path="categories" element={<AdminCategories />} />
-        <Route path="breaking-news" element={<AdminBreakingNews />} />
         <Route path="media" element={<AdminMedia />} />
-        <Route path="videos" element={<AdminVideos />} />
-        <Route path="authors" element={<AdminAuthors />} />
-        <Route path="advertisements" element={<AdminAds />} />
-        <Route path="newsletter" element={<AdminNewsletter />} />
-        <Route path="inquiries" element={<AdminContactMessages />} />
-        <Route path="comments" element={<AdminComments />} />
-        <Route path="analytics" element={<AdminAnalytics />} />
-        <Route path="users" element={<AdminUsers />} />
-        <Route path="settings" element={<AdminSettings />} />
+        <Route path="credentials" element={<AdminCredentials />} />
+
+        {/* Editor & Super Admin Routes */}
+        <Route
+          path="categories"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminCategories />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="breaking-news"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminBreakingNews />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="videos"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminVideos />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="authors"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminAuthors />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="advertisements"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminAds />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="newsletter"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminNewsletter />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="inquiries"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminContactMessages />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="comments"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminComments />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="analytics"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN', 'EDITOR']}>
+              <AdminAnalytics />
+            </RoleGuard>
+          }
+        />
+
+        {/* Super Admin Only Routes */}
+        <Route
+          path="users"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN']}>
+              <AdminUsers />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="settings"
+          element={
+            <RoleGuard allowedRoles={['SUPER_ADMIN']}>
+              <AdminSettings />
+            </RoleGuard>
+          }
+        />
       </Route>
 
       {/* 4. 404 Fallback */}
@@ -106,4 +222,3 @@ const AppRoutes = () => {
 };
 
 export default AppRoutes;
-

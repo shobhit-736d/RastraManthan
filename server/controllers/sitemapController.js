@@ -99,7 +99,8 @@ exports.getGoogleNewsSitemapXml = async (req, res, next) => {
 
     articles.forEach((art) => {
       const pubDate = (art.publishedAt || new Date()).toISOString();
-      const titleHi = (art.translations?.hi?.title || art.slug).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rawTitle = art.translations?.hi?.title || art.translations?.en?.title || art.slug;
+      const titleHi = rawTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const keywords = (art.tags || []).join(', ');
 
       xml += `  <url>\n`;

@@ -3,6 +3,12 @@ import axios from 'axios';
 
 const AuthContext = createContext();
 
+export const getDashboardPathForRole = (role) => {
+  if (role === 'EDITOR') return '/admin/editor/dashboard';
+  if (role === 'REPORTER') return '/admin/reporter/dashboard';
+  return '/admin/dashboard';
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem('rm_admin_token') || null);
@@ -10,9 +16,15 @@ export const AuthProvider = ({ children }) => {
 
   const API_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
+  const clearSession = () => {
+    localStorage.removeItem('rm_admin_token');
+    setToken(null);
+    setUser(null);
+  };
+
   const checkAuth = async () => {
     try {
-      const activeToken = token || localStorage.getItem('rm_admin_token');
+      const activeToken = localStorage.getItem('rm_admin_token') || token;
       if (!activeToken) {
         setUser(null);
         setIsLoading(false);
@@ -27,10 +39,10 @@ export const AuthProvider = ({ children }) => {
       if (res.data?.success && res.data?.user) {
         setUser(res.data.user);
       } else {
-        logout();
+        clearSession();
       }
     } catch (err) {
-      logout();
+      clearSession();
     } finally {
       setIsLoading(false);
     }
@@ -48,21 +60,37 @@ export const AuthProvider = ({ children }) => {
     );
 
     if (res.data?.success) {
-      setToken(res.data.accessToken);
-      setUser(res.data.user);
       localStorage.setItem('rm_admin_token', res.data.accessToken);
+      setUser(res.data.user);
+      setToken(res.data.accessToken);
       return res.data;
     }
     throw new Error(res.data?.message || 'Login failed');
   };
 
   const logout = async () => {
+    const activeToken = localStorage.getItem('rm_admin_token');
+    clearSession();
     try {
-      await axios.post(`${API_URL}/auth/logout`, {}, { withCredentials: true });
+      await axios.post(
+        `${API_URL}/auth/logout`,
+        {},
+        {
+          headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
+          withCredentials: true,
+        }
+      );
     } catch (e) {}
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem('rm_admin_token');
+  };
+
+  const updateAuthSession = (nextUser, nextToken) => {
+    if (nextToken) {
+      localStorage.setItem('rm_admin_token', nextToken);
+      setToken(nextToken);
+    }
+    if (nextUser) {
+      setUser(nextUser);
+    }
   };
 
   const hasRole = (...roles) => {
@@ -80,6 +108,7 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         checkAuth,
+        updateAuthSession,
         hasRole,
       }}
     >
@@ -95,4 +124,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

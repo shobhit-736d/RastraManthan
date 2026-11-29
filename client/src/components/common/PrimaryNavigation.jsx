@@ -41,22 +41,22 @@ const PrimaryNavigation = ({ categories = [] }) => {
         </div>
 
         {/* Desktop Primary Nav Bar */}
-        <div className="hidden lg:flex items-center justify-between w-full overflow-x-auto no-scrollbar py-1">
-          <ul className="flex items-center gap-1 text-[13px] font-semibold tracking-wide whitespace-nowrap">
+        <div className="hidden lg:flex items-center justify-between gap-3 w-full py-1">
+          <ul className="flex-1 min-w-0 flex items-center gap-0.5 xl:gap-1 overflow-x-auto no-scrollbar text-[12px] xl:text-[13px] font-semibold tracking-normal whitespace-nowrap">
             {/* Home link */}
-            <li>
+            <li className="shrink-0">
               <NavLink
                 to="/"
                 end
                 className={({ isActive }) =>
-                  `px-3 py-2 flex items-center gap-1.5 transition-colors border-b-2 ${
+                  `px-2 xl:px-2.5 py-2 flex items-center gap-1.5 transition-colors border-b-2 leading-normal ${
                     isActive
                       ? 'border-rm-red text-rm-red font-bold'
                       : 'border-transparent text-rm-ink hover:text-rm-red'
                   }`
                 }
               >
-                <Home size={15} />
+                <Home size={14} />
                 <span>{t('nav.home')}</span>
               </NavLink>
             </li>
@@ -64,11 +64,11 @@ const PrimaryNavigation = ({ categories = [] }) => {
             {defaultNavItems.map((item) => {
               const linkPath = item.path || `/category/${item.slug}`;
               return (
-                <li key={item.slug}>
+                <li key={item.slug} className="shrink-0">
                   <NavLink
                     to={linkPath}
                     className={({ isActive }) =>
-                      `px-3 py-2 block transition-colors border-b-2 ${
+                      `px-2 xl:px-2.5 py-2 block transition-colors border-b-2 leading-normal ${
                         isActive
                           ? 'border-rm-red text-rm-red font-bold'
                           : 'border-transparent text-rm-ink hover:text-rm-red'
@@ -85,7 +85,7 @@ const PrimaryNavigation = ({ categories = [] }) => {
           {/* Quick Highlight: RastraManthan TV Button */}
           <Link
             to="/videos"
-            className="flex items-center gap-1.5 px-3 py-1 bg-rm-ink text-white rounded text-xs font-bold hover:bg-rm-red transition-colors ml-2"
+            className="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1 bg-rm-ink text-white rounded text-xs font-bold hover:bg-rm-red transition-colors"
           >
             <PlayCircle size={14} className="text-rm-red" />
             <span>TV</span>
@@ -94,13 +94,13 @@ const PrimaryNavigation = ({ categories = [] }) => {
 
         {/* Mobile active indicator or title */}
         <div className="lg:hidden text-xs font-serif font-bold text-rm-ink">
-          {lang === 'hi' ? 'राष्ट्र मंथन' : 'RastraManthan'}
+          {lang === 'hi' ? 'राष्ट्र मंथन' : 'RashtraManthan'}
         </div>
       </div>
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 top-[88px] z-50 bg-black/50 backdrop-blur-sm animate-fade-in">
+        <div className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm animate-fade-in">
           <div className="bg-white w-4/5 max-w-sm h-full p-6 shadow-elevated overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-rm-border">
               <span className="font-serif font-bold text-lg text-rm-ink">

@@ -10,19 +10,19 @@ const TopUtilityBar = () => {
 
   return (
     <div className="bg-rm-ink text-[#E6E4DF] text-xs py-1.5 px-4 border-b border-[#2A2D34]">
-      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
         {/* Date & Edition */}
-        <div className="flex items-center gap-3">
-          <span className="font-medium text-white tracking-wide">{currentDate}</span>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="font-medium text-white tracking-wide whitespace-nowrap">{currentDate}</span>
           <span className="text-[#888C94] hidden sm:inline">|</span>
-          <span className="text-[#A5A9B0] hidden sm:inline font-hindi">
+          <span className="text-[#A5A9B0] hidden sm:inline font-hindi whitespace-nowrap">
             {lang === 'hi' ? 'राष्ट्रीय संस्करण (नई दिल्ली)' : 'National Edition (New Delhi)'}
           </span>
         </div>
 
         {/* Utility links & Language Switcher */}
-        <div className="flex items-center gap-4">
-          <nav className="hidden md:flex items-center gap-3 text-[#A5A9B0]">
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0 ml-auto">
+          <nav className="hidden md:flex items-center gap-2.5 text-[#A5A9B0] whitespace-nowrap">
             <Link to="/about" className="hover:text-white transition-colors">
               {t('topBar.aboutUs')}
             </Link>
@@ -41,7 +41,7 @@ const TopUtilityBar = () => {
           </nav>
 
           {/* Social Links */}
-          <div className="hidden lg:flex items-center gap-2.5 text-[#A5A9B0] pl-2 border-l border-[#2A2D34]">
+          <div className="hidden lg:flex items-center gap-2.5 text-[#A5A9B0] pl-2 border-l border-[#2A2D34] shrink-0">
             <a
               href="https://youtube.com/@rastramanthan"
               target="_blank"

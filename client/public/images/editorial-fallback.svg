@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="RashtraManthan Editorial Desk">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A1D24"/>
+      <stop offset="100%" stop-color="#3B1117"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#B82025"/>
+  <rect x="0" y="667" width="1200" height="8" fill="#E11D48"/>
+
+  <!-- Masthead Strip -->
+  <rect x="84" y="64" width="1032" height="48" rx="4" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="104" y="95" fill="#FFFFFF" font-family="Georgia, serif" font-size="20" font-weight="900" letter-spacing="2">RASTRAMANTHAN</text>
+  <text x="330" y="94" fill="#CBD5E1" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2">• EDITORIAL ILLUSTRATION</text>
+  <rect x="890" y="74" width="210" height="28" rx="3" fill="#E11D48"/>
+  <text x="995" y="93" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.5">NATIONAL AFFAIRS</text>
+
+  <!-- Main Headline Block -->
+  <rect x="84" y="164" width="64" height="5" fill="#F59E0B"/>
+  <text x="84" y="255" fill="#FFFFFF" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="40" font-weight="700">RashtraManthan Editorial</text>
+      <text x="84" y="309" fill="#FFFFFF" font-family="Georgia, 'Noto Sans Devanagari', serif" font-size="40" font-weight="700">Desk</text>
+  <text x="84" y="510" fill="#CBD5E1" font-family="Arial, 'Noto Sans Devanagari', sans-serif" font-size="19">Informative Perspectives &amp; Public Affairs</text>
+
+  <!-- Footer Credit -->
+  <line x1="84" y1="575" x2="660" y2="575" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <text x="84" y="610" fill="#94A3B8" font-family="Arial, sans-serif" font-size="15" font-weight="600">RashtraManthan Editorial Team • Illustrative Feature Graphic (1200×675)</text>
+
+  <!-- Topic Vector Graphic -->
+  
+      <g transform="translate(760,150)" stroke="#E11D48" stroke-width="3" fill="none">
+        <rect x="70" y="75" width="220" height="190" rx="12" fill="#E11D48" fill-opacity="0.16"/>
+        <line x1="100" y1="120" x2="260" y2="120" stroke="#F59E0B" stroke-width="6"/>
+        <line x1="100" y1="155" x2="230" y2="155" stroke="#FFFFFF" stroke-width="4" stroke-opacity="0.8"/>
+        <line x1="100" y1="185" x2="245" y2="185" stroke="#FFFFFF" stroke-width="4" stroke-opacity="0.6"/>
+        <line x1="100" y1="215" x2="190" y2="215" stroke="#FFFFFF" stroke-width="4" stroke-opacity="0.6"/>
+      </g>
+</svg>

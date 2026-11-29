@@ -6,7 +6,7 @@ const { authenticateToken, requireRole } = require('../middleware/auth');
 router.get(
   '/admin/analytics/dashboard',
   authenticateToken,
-  requireRole('SUPER_ADMIN', 'EDITOR'),
+  requireRole('SUPER_ADMIN', 'EDITOR', 'REPORTER'),
   analyticsController.getDashboardAnalytics
 );
 

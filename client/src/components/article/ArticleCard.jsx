@@ -2,31 +2,40 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatRelativeTime } from '../../utils/dateFormatter';
-import { Clock } from 'lucide-react';
+import {
+  FALLBACK_EDITORIAL_IMAGE,
+  getLocalizedArticleField,
+  handleArticleImageError,
+} from '../../utils/helpers';
+import { Clock, ArrowRight } from 'lucide-react';
 
 const ArticleCard = ({ article, horizontal = false, showExcerpt = true }) => {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   if (!article) return null;
 
-  const title = lang === 'hi' ? article.translations?.hi?.title : article.translations?.en?.title;
-  const excerpt = lang === 'hi' ? article.translations?.hi?.excerpt : article.translations?.en?.excerpt;
-  const catName = lang === 'hi' ? article.category?.name?.hi : article.category?.name?.en;
-  const authorName = lang === 'hi' ? article.author?.name?.hi : article.author?.name?.en;
+  const title = getLocalizedArticleField(article.translations, lang, 'title') || article.slug;
+  const excerpt = getLocalizedArticleField(article.translations, lang, 'excerpt');
+  const catName = lang === 'hi'
+    ? (article.category?.name?.hi || article.category?.name?.en)
+    : (article.category?.name?.en || article.category?.name?.hi);
+  const authorName = lang === 'hi'
+    ? (article.author?.name?.hi || article.author?.name?.en)
+    : (article.author?.name?.en || article.author?.name?.hi);
   const timeAgo = formatRelativeTime(article.publishedAt, lang);
+  const imageSrc = article.featuredImage || FALLBACK_EDITORIAL_IMAGE;
 
   if (horizontal) {
     return (
       <article className="group flex gap-4 py-3 border-b border-rm-border last:border-b-0 items-start">
-        {article.featuredImage && (
-          <Link to={`/news/${article.slug}`} className="shrink-0 overflow-hidden w-28 sm:w-36 h-20 sm:h-24">
-            <img
-              src={article.featuredImage}
-              alt=""
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-            />
-          </Link>
-        )}
+        <Link to={`/news/${article.slug}`} className="shrink-0 overflow-hidden w-28 sm:w-36 h-20 sm:h-24 bg-rm-bg">
+          <img
+            src={imageSrc}
+            alt={title}
+            onError={handleArticleImageError}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            loading="lazy"
+          />
+        </Link>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             {catName && (
@@ -50,6 +59,13 @@ const ArticleCard = ({ article, horizontal = false, showExcerpt = true }) => {
               {excerpt}
             </p>
           )}
+          <Link
+            to={`/news/${article.slug}`}
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-rm-red hover:underline mt-1.5"
+          >
+            <span>{t('common.readMore')}</span>
+            <ArrowRight size={11} />
+          </Link>
         </div>
       </article>
     );
@@ -58,21 +74,20 @@ const ArticleCard = ({ article, horizontal = false, showExcerpt = true }) => {
   return (
     <article className="bg-white border border-rm-border p-3 flex flex-col justify-between group hover:border-rm-ink/30 transition-all h-full">
       <div>
-        {article.featuredImage && (
-          <Link to={`/news/${article.slug}`} className="block overflow-hidden mb-2.5 relative">
-            <img
-              src={article.featuredImage}
-              alt=""
-              className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-            />
-            {catName && (
-              <span className="absolute top-2 left-2 bg-rm-ink/80 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
-                {catName}
-              </span>
-            )}
-          </Link>
-        )}
+        <Link to={`/news/${article.slug}`} className="block overflow-hidden mb-2.5 relative bg-rm-bg">
+          <img
+            src={imageSrc}
+            alt={title}
+            onError={handleArticleImageError}
+            className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+            loading="lazy"
+          />
+          {catName && (
+            <span className="absolute top-2 left-2 bg-rm-ink/80 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
+              {catName}
+            </span>
+          )}
+        </Link>
 
         <div className="flex items-center gap-1.5 text-[11px] text-rm-muted mb-1">
           <Clock size={10} />
@@ -92,9 +107,15 @@ const ArticleCard = ({ article, horizontal = false, showExcerpt = true }) => {
         )}
       </div>
 
-      <div className="pt-2 mt-3 border-t border-rm-border/60 text-[11px] text-rm-muted flex items-center justify-between">
-        <span className="font-semibold text-rm-ink">{authorName}</span>
-        <span>{article.readTimeMinutes || 3} min</span>
+      <div className="pt-2 mt-3 border-t border-rm-border/60 text-[11px] text-rm-muted flex items-center justify-between gap-2">
+        <span className="font-semibold text-rm-ink truncate">{authorName}</span>
+        <Link
+          to={`/news/${article.slug}`}
+          className="inline-flex items-center gap-1 font-bold text-rm-red hover:underline shrink-0"
+        >
+          <span>{t('common.readMore')}</span>
+          <ArrowRight size={11} />
+        </Link>
       </div>
     </article>
   );

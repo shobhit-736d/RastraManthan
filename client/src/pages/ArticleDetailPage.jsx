@@ -9,6 +9,7 @@ import FontSizeControls from '../components/article/FontSizeControls';
 import RelatedArticles from '../components/article/RelatedArticles';
 import CommentsSection from '../components/article/CommentsSection';
 import AdBanner from '../components/common/AdBanner';
+import { FALLBACK_EDITORIAL_IMAGE, handleArticleImageError } from '../utils/helpers';
 import { Clock, User, AlertTriangle, ChevronRight, Languages, Eye } from 'lucide-react';
 
 const ArticleDetailPage = () => {
@@ -96,7 +97,7 @@ const ArticleDetailPage = () => {
 
   const title = currentTrans?.title || article.slug;
   const subtitle = currentTrans?.subtitle;
-  const contentHtml = currentTrans?.content || '<p>सामग्री लोड हो रही है...</p>';
+  const contentHtml = currentTrans?.content || (lang === 'hi' ? '<p>सामग्री लोड हो रही है...</p>' : '<p>Loading article content...</p>');
   const catName = lang === 'hi' ? article.category?.name?.hi : article.category?.name?.en;
   const authorName = lang === 'hi' ? article.author?.name?.hi : article.author?.name?.en;
   const authorDesignation = lang === 'hi' ? article.author?.designation?.hi : article.author?.designation?.en;
@@ -115,28 +116,28 @@ const ArticleDetailPage = () => {
 
       <div className="max-w-4xl mx-auto">
         {/* 2. Breadcrumb Navigation */}
-        <nav className="flex items-center gap-1.5 text-xs text-rm-muted mb-4">
-          <Link to="/" className="hover:text-rm-ink transition-colors">
+        <nav className="flex flex-wrap items-center gap-1.5 text-xs text-rm-muted mb-4 min-w-0">
+          <Link to="/" className="hover:text-rm-ink transition-colors shrink-0">
             {t('nav.home')}
           </Link>
-          <ChevronRight size={12} />
+          <ChevronRight size={12} className="shrink-0" />
           {article.category && (
             <Link
               to={`/category/${article.category.slug}`}
-              className="text-rm-red font-bold uppercase hover:underline"
+              className="text-rm-red font-bold uppercase hover:underline shrink-0"
             >
               {catName}
             </Link>
           )}
-          <ChevronRight size={12} />
-          <span className="truncate max-w-[200px] sm:max-w-xs">{title}</span>
+          <ChevronRight size={12} className="shrink-0" />
+          <span className="truncate max-w-full sm:max-w-md min-w-0">{title}</span>
         </nav>
 
         {/* 3. Language Availability Banner */}
         {transHi?.title && transEn?.title && (
-          <div className="flex items-center justify-between bg-rm-bg-paper border border-rm-border p-2.5 rounded mb-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-rm-bg-paper border border-rm-border p-2.5 rounded mb-4 text-xs">
             <div className="flex items-center gap-2 text-rm-ink font-medium">
-              <Languages size={15} className="text-rm-red" />
+              <Languages size={15} className="text-rm-red shrink-0" />
               <span>
                 {activeArticleLang === 'hi'
                   ? 'यह समाचार अंग्रेजी में भी उपलब्ध है:'
@@ -149,7 +150,7 @@ const ArticleDetailPage = () => {
                 setActiveArticleLang(target);
                 setLanguage(target);
               }}
-              className="text-xs font-bold text-rm-red hover:underline uppercase tracking-wide"
+              className="text-xs font-bold text-rm-red hover:underline uppercase tracking-wide shrink-0"
             >
               {activeArticleLang === 'hi' ? 'Read in English' : 'हिंदी में पढ़ें'}
             </button>
@@ -211,26 +212,29 @@ const ArticleDetailPage = () => {
         <ShareBar title={title} />
 
         {/* 8. Featured Photography & Caption */}
-        {article.featuredImage && (
-          <figure className="my-6">
-            <img
-              src={article.featuredImage}
-              alt={title || ''}
-              className="w-full h-auto max-h-[500px] object-cover rounded border border-rm-border"
-              loading="eager"
-            />
-            {(article.imageCaption || article.imageCredit) && (
-              <figcaption className="text-xs text-rm-muted mt-2 flex flex-wrap justify-between gap-2 border-b border-rm-border pb-2">
-                <span>
-                  {activeArticleLang === 'hi' ? article.imageCaption?.hi : article.imageCaption?.en}
-                </span>
-                <span className="italic font-medium">
-                  {activeArticleLang === 'hi' ? article.imageCredit?.hi : article.imageCredit?.en}
-                </span>
-              </figcaption>
-            )}
-          </figure>
-        )}
+        <figure className="my-6">
+          <img
+            src={article.featuredImage || FALLBACK_EDITORIAL_IMAGE}
+            alt={title || ''}
+            onError={handleArticleImageError}
+            className="w-full h-auto max-h-[500px] object-cover rounded border border-rm-border"
+            loading="eager"
+          />
+          {(article.imageCaption || article.imageCredit) && (
+            <figcaption className="text-xs text-rm-muted mt-2 flex flex-wrap justify-between gap-2 border-b border-rm-border pb-2">
+              <span>
+                {activeArticleLang === 'hi'
+                  ? (article.imageCaption?.hi || article.imageCaption?.en)
+                  : (article.imageCaption?.en || article.imageCaption?.hi)}
+              </span>
+              <span className="italic font-medium">
+                {activeArticleLang === 'hi'
+                  ? (article.imageCredit?.hi || article.imageCredit?.en)
+                  : (article.imageCredit?.en || article.imageCredit?.hi)}
+              </span>
+            </figcaption>
+          )}
+        </figure>
 
         {/* 9. Correction / Update Notice (if editor made material change) */}
         {article.correctionNotice?.hasCorrection && (

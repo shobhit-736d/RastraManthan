@@ -15,6 +15,10 @@ const CategoryPage = () => {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
+    setPage(1);
+  }, [slug]);
+
+  useEffect(() => {
     let isMounted = true;
     setLoading(true);
 

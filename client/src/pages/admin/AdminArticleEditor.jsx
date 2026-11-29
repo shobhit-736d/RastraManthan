@@ -53,6 +53,8 @@ const AdminArticleEditor = () => {
   const [isBreaking, setIsBreaking] = useState(false);
   const [isTrending, setIsTrending] = useState(false);
   const [isEditorPick, setIsEditorPick] = useState(false);
+  const [isDemoContent, setIsDemoContent] = useState(false);
+  const [primaryLanguage, setPrimaryLanguage] = useState('hi');
 
   // Correction Notice
   const [hasCorrection, setHasCorrection] = useState(false);
@@ -90,9 +92,15 @@ const AdminArticleEditor = () => {
     });
 
     adminService.getAuthors().then((res) => {
-      setAuthors(res.authors || []);
-      if (res.authors?.length > 0 && !author) {
-        setAuthor(res.authors[0]._id);
+      const list = res.authors || [];
+      setAuthors(list);
+      if (list.length > 0 && !isEditMode) {
+        const matched = list.find(
+          (a) =>
+            (user?.id && String(a.userRef) === String(user.id)) ||
+            (user?._id && String(a.userRef) === String(user._id))
+        );
+        setAuthor(matched ? matched._id : list[0]._id);
       }
     });
 
@@ -117,6 +125,11 @@ const AdminArticleEditor = () => {
             setIsBreaking(Boolean(art.isBreaking));
             setIsTrending(Boolean(art.isTrending));
             setIsEditorPick(Boolean(art.isEditorPick));
+            setIsDemoContent(Boolean(art.isDemoContent));
+            setPrimaryLanguage(art.primaryLanguage || 'hi');
+            if (art.primaryLanguage === 'en' && !art.translations?.hi?.title) {
+              setActiveTab('en');
+            }
 
             if (art.correctionNotice?.hasCorrection) {
               setHasCorrection(true);
@@ -181,6 +194,8 @@ const AdminArticleEditor = () => {
       isBreaking,
       isTrending,
       isEditorPick,
+      isDemoContent,
+      primaryLanguage,
       youtubeVideoId: youtubeVideoId.trim(),
       scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
       correctionNotice: {
@@ -242,9 +257,17 @@ const AdminArticleEditor = () => {
             <ArrowLeft size={18} />
           </button>
           <div>
-            <h1 className="text-2xl font-serif font-black text-rm-ink">
-              {isEditMode ? 'Edit News Article' : 'Create News Article'}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-serif font-black text-rm-ink">
+                {isEditMode ? 'Edit News Article' : 'Create News Article'}
+              </h1>
+              {isDemoContent && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold uppercase">
+                  <Sparkles size={11} />
+                  Sample Content
+                </span>
+              )}
+            </div>
             <p className="text-xs text-rm-muted mt-0.5">
               Bilingual Editorial Workflow (Hindi & English)
             </p>

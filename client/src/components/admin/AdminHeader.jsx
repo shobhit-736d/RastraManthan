@@ -19,6 +19,22 @@ const AdminHeader = () => {
       </div>
 
       <div className="flex items-center gap-4 text-xs">
+        {user && (
+          <Link
+            to="/admin/credentials"
+            className="hidden sm:flex items-center gap-2 text-rm-muted hover:text-rm-ink transition-colors"
+            title="Edit my login credentials & password"
+          >
+            <User size={14} className="text-rm-ink" />
+            <span className="font-semibold text-rm-ink max-w-[180px] truncate">{user.name}</span>
+            <span className="px-2 py-0.5 rounded bg-rm-bg border border-rm-border text-[10px] font-bold uppercase text-rm-red">
+              {user.role?.replace('_', ' ')}
+            </span>
+          </Link>
+        )}
+
+        <div className="h-4 w-[1px] bg-rm-border hidden sm:block"></div>
+
         <a
           href="/"
           target="_blank"

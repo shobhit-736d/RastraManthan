@@ -2,17 +2,26 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatRelativeTime } from '../../utils/dateFormatter';
+import {
+  FALLBACK_EDITORIAL_IMAGE,
+  getLocalizedArticleField,
+  handleArticleImageError,
+} from '../../utils/helpers';
 import { Clock, User } from 'lucide-react';
 
 const HeroLeadStory = ({ article }) => {
   const { lang, t } = useLanguage();
   if (!article) return null;
 
-  const title = lang === 'hi' ? article.translations?.hi?.title : article.translations?.en?.title;
-  const subtitle = lang === 'hi' ? article.translations?.hi?.subtitle : article.translations?.en?.subtitle;
-  const excerpt = lang === 'hi' ? article.translations?.hi?.excerpt : article.translations?.en?.excerpt;
-  const catName = lang === 'hi' ? article.category?.name?.hi : article.category?.name?.en;
-  const authorName = lang === 'hi' ? article.author?.name?.hi : article.author?.name?.en;
+  const title = getLocalizedArticleField(article.translations, lang, 'title') || article.slug;
+  const subtitle = getLocalizedArticleField(article.translations, lang, 'subtitle');
+  const excerpt = getLocalizedArticleField(article.translations, lang, 'excerpt');
+  const catName = lang === 'hi'
+    ? (article.category?.name?.hi || article.category?.name?.en)
+    : (article.category?.name?.en || article.category?.name?.hi);
+  const authorName = lang === 'hi'
+    ? (article.author?.name?.hi || article.author?.name?.en)
+    : (article.author?.name?.en || article.author?.name?.hi);
   const timeAgo = formatRelativeTime(article.publishedAt, lang);
 
   return (
@@ -22,8 +31,9 @@ const HeroLeadStory = ({ article }) => {
         <div className="lg:col-span-7 overflow-hidden relative">
           <Link to={`/news/${article.slug}`} className="block overflow-hidden relative">
             <img
-              src={article.featuredImage || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=1200&q=80'}
+              src={article.featuredImage || FALLBACK_EDITORIAL_IMAGE}
               alt={title || ''}
+              onError={handleArticleImageError}
               className="w-full h-72 sm:h-96 object-cover transform group-hover:scale-[1.02] transition-transform duration-500 ease-out"
               loading="eager"
             />

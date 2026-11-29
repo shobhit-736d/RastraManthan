@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, getDashboardPathForRole } from '../../context/AuthContext';
 import {
   LayoutDashboard,
   FileText,
@@ -18,34 +18,114 @@ import {
   Settings,
   ExternalLink,
   Inbox,
+  KeyRound,
 } from 'lucide-react';
 
 const AdminSidebar = () => {
-  const { user, hasRole } = useAuth();
+  const { user } = useAuth();
+  const role = user?.role || 'REPORTER';
+  const dashboardPath = getDashboardPathForRole(role);
 
-  const navItems = [
-    { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-    { label: 'Articles', path: '/admin/articles', icon: FileText },
-    { label: 'New Article', path: '/admin/articles/create', icon: PlusCircle },
-    { label: 'Categories', path: '/admin/categories', icon: FolderTree },
-    { label: 'Breaking News', path: '/admin/breaking-news', icon: Zap },
-    { label: 'Media Library', path: '/admin/media', icon: Image },
-    { label: 'Videos & Broadcast', path: '/admin/videos', icon: Video },
-    { label: 'Authors & Byline', path: '/admin/authors', icon: Users },
-    { label: 'Advertisements', path: '/admin/advertisements', icon: Megaphone },
-    { label: 'Newsletter', path: '/admin/newsletter', icon: Mail },
-    { label: 'Contact Inquiries', path: '/admin/inquiries', icon: Inbox },
-    { label: 'Comments', path: '/admin/comments', icon: MessageSquare },
-    { label: 'Analytics', path: '/admin/analytics', icon: BarChart3 },
+  const allNavItems = [
+    {
+      label: role === 'REPORTER' ? 'Reporter Dashboard' : role === 'EDITOR' ? 'Editor Dashboard' : 'Admin Dashboard',
+      path: dashboardPath,
+      icon: LayoutDashboard,
+      roles: ['SUPER_ADMIN', 'EDITOR', 'REPORTER'],
+    },
+    {
+      label: role === 'REPORTER' ? 'My Articles' : 'Articles',
+      path: '/admin/articles',
+      icon: FileText,
+      roles: ['SUPER_ADMIN', 'EDITOR', 'REPORTER'],
+    },
+    {
+      label: 'New Article',
+      path: '/admin/articles/create',
+      icon: PlusCircle,
+      roles: ['SUPER_ADMIN', 'EDITOR', 'REPORTER'],
+    },
+    {
+      label: 'Media Library',
+      path: '/admin/media',
+      icon: Image,
+      roles: ['SUPER_ADMIN', 'EDITOR', 'REPORTER'],
+    },
+    {
+      label: 'Categories',
+      path: '/admin/categories',
+      icon: FolderTree,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Breaking News',
+      path: '/admin/breaking-news',
+      icon: Zap,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Videos & Broadcast',
+      path: '/admin/videos',
+      icon: Video,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Authors & Byline',
+      path: '/admin/authors',
+      icon: Users,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Advertisements',
+      path: '/admin/advertisements',
+      icon: Megaphone,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Newsletter',
+      path: '/admin/newsletter',
+      icon: Mail,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Contact Inquiries',
+      path: '/admin/inquiries',
+      icon: Inbox,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Comments',
+      path: '/admin/comments',
+      icon: MessageSquare,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Analytics',
+      path: '/admin/analytics',
+      icon: BarChart3,
+      roles: ['SUPER_ADMIN', 'EDITOR'],
+    },
+    {
+      label: 'Staff Users',
+      path: '/admin/users',
+      icon: UserCheck,
+      roles: ['SUPER_ADMIN'],
+    },
+    {
+      label: 'Site Settings',
+      path: '/admin/settings',
+      icon: Settings,
+      roles: ['SUPER_ADMIN'],
+    },
+    {
+      label: 'My Credentials',
+      path: '/admin/credentials',
+      icon: KeyRound,
+      roles: ['SUPER_ADMIN', 'EDITOR', 'REPORTER'],
+    },
   ];
 
-  // Super Admin only routes
-  if (hasRole('SUPER_ADMIN')) {
-    navItems.push(
-      { label: 'Staff Users', path: '/admin/users', icon: UserCheck },
-      { label: 'Site Settings', path: '/admin/settings', icon: Settings }
-    );
-  }
+  const navItems = allNavItems.filter((item) => item.roles.includes(role));
 
   return (
     <aside className="w-64 bg-rm-ink text-[#E6E4DF] flex flex-col shrink-0 min-h-screen border-r border-[#2A2D34]">
@@ -56,7 +136,11 @@ const AdminSidebar = () => {
             राष्ट्र मंथन CMS
           </span>
           <span className="block text-[10px] text-rm-red font-mono uppercase tracking-wider">
-            Editorial Workspace
+            {role === 'SUPER_ADMIN'
+              ? 'Super Admin Console'
+              : role === 'EDITOR'
+                ? 'Editorial Desk'
+                : 'Reporter Workspace'}
           </span>
         </div>
         <a
@@ -119,4 +203,3 @@ const AdminSidebar = () => {
 };
 
 export default AdminSidebar;
-

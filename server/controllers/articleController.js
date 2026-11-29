@@ -316,22 +316,39 @@ exports.recordView = async (req, res, next) => {
  */
 exports.getAdminArticles = async (req, res, next) => {
   try {
-    const { status, category, author, search, page = 1, limit = 20 } = req.query;
+    const { id, status, category, author, search, isDemoContent, page = 1, limit = 20 } = req.query;
     const query = {};
 
+    if (id) query._id = id;
     if (status) query.status = status;
     if (category) query.category = category;
     if (author) query.author = author;
+    if (isDemoContent === 'true') query.isDemoContent = true;
+    if (isDemoContent === 'false') query.isDemoContent = false;
 
-    // Reporters can only see their own drafts unless querying all
+    // Reporters can only see their own articles (by linked Author or createdBy)
     if (req.user.role === 'REPORTER') {
       const authorDoc = await Author.findOne({ userRef: req.user._id });
-      if (authorDoc) {
-        query.author = authorDoc._id;
-      }
-    }
+      const ownerCondition = authorDoc
+        ? { $or: [{ author: authorDoc._id }, { createdBy: req.user._id }] }
+        : { createdBy: req.user._id };
 
-    if (search) {
+      if (search) {
+        const regex = new RegExp(search, 'i');
+        query.$and = [
+          ownerCondition,
+          {
+            $or: [
+              { 'translations.hi.title': regex },
+              { 'translations.en.title': regex },
+              { slug: regex },
+            ],
+          },
+        ];
+      } else {
+        Object.assign(query, ownerCondition);
+      }
+    } else if (search) {
       const regex = new RegExp(search, 'i');
       query.$or = [
         { 'translations.hi.title': regex },

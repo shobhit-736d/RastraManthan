@@ -155,7 +155,10 @@ const SearchModal = ({ isOpen, onClose }) => {
                 {lang === 'hi' ? 'लोकप्रिय खोज विषय:' : 'Trending Search Terms:'}
               </p>
               <div className="flex flex-wrap justify-center gap-2 mt-2">
-                {['सेमीकंडक्टर', 'उत्तर प्रदेश', 'अर्थव्यवस्था', 'गगनयान', 'आरबीआई'].map((tag) => (
+                {(lang === 'hi'
+                  ? ['डिजिटल भारत', 'उत्तर प्रदेश', 'अर्थव्यवस्था', 'अंतरिक्ष', 'स्वास्थ्य']
+                  : ['Digital India', 'Uttar Pradesh', 'Economy', 'Space', 'Health']
+                ).map((tag) => (
                   <button
                     key={tag}
                     onClick={() => setQuery(tag)}

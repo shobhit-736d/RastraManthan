@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { articleService } from '../../services/articleService';
 import { Flame, TrendingUp } from 'lucide-react';
+import { getLocalizedArticleField } from '../../utils/helpers';
 
 const TrendingSection = () => {
   const { lang, t } = useLanguage();
@@ -38,8 +39,10 @@ const TrendingSection = () => {
 
       <ol className="divide-y divide-rm-border">
         {trending.map((art, index) => {
-          const title = lang === 'hi' ? art.translations?.hi?.title : art.translations?.en?.title;
-          const catName = lang === 'hi' ? art.category?.name?.hi : art.category?.name?.en;
+          const title = getLocalizedArticleField(art.translations, lang, 'title') || art.slug;
+          const catName = lang === 'hi'
+            ? (art.category?.name?.hi || art.category?.name?.en)
+            : (art.category?.name?.en || art.category?.name?.hi);
 
           return (
             <li key={art._id} className="py-3 flex items-start gap-3 group">

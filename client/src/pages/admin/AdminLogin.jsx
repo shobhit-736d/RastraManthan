@@ -1,22 +1,27 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { Shield, Lock, Mail, AlertCircle, ArrowRight } from 'lucide-react';
+import { Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth, getDashboardPathForRole } from '../../context/AuthContext';
+import { Lock, Mail, AlertCircle, ArrowRight, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 
 const AdminLogin = () => {
-  const { login, isAuthenticated } = useAuth();
+  const { login, user, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const from = location.state?.from?.pathname || '/admin/dashboard';
-
-  if (isAuthenticated) {
-    navigate(from, { replace: true });
+  if (!isLoading && isAuthenticated && user) {
+    const defaultTarget = getDashboardPathForRole(user.role);
+    const requestedFrom = location.state?.from?.pathname;
+    const safeTarget =
+      requestedFrom && requestedFrom !== '/admin' && requestedFrom !== '/admin/dashboard'
+        ? requestedFrom
+        : defaultTarget;
+    return <Navigate to={safeTarget} replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -25,8 +30,14 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      await login(email.trim(), password);
-      navigate(from, { replace: true });
+      const data = await login(email.trim(), password);
+      const roleTarget = getDashboardPathForRole(data?.user?.role);
+      const requestedFrom = location.state?.from?.pathname;
+      const safeTarget =
+        requestedFrom && requestedFrom !== '/admin' && requestedFrom !== '/admin/dashboard'
+          ? requestedFrom
+          : roleTarget;
+      navigate(safeTarget, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Invalid email or password');
     } finally {
@@ -46,7 +57,7 @@ const AdminLogin = () => {
             राष्ट्र मंथन संपादकीय पोर्टल
           </h2>
           <p className="text-xs text-[#A5A9B0] mt-1">
-            Restricted Editorial Access for Authorized Journalists & Editors
+            Restricted Editorial Access for Authorized Admins, Editors & Reporters
           </p>
         </div>
 
@@ -69,7 +80,8 @@ const AdminLogin = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="editor@rastramanthan.com"
+                placeholder="name@rastramanthan.com"
+                autoComplete="email"
                 required
                 className="w-full pl-9 pr-3 py-2 text-xs border border-rm-border rounded focus:outline-none focus:ring-1 focus:ring-rm-red"
               />
@@ -83,13 +95,22 @@ const AdminLogin = () => {
             <div className="relative">
               <Lock size={16} className="absolute left-3 top-3 text-rm-muted" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
+                autoComplete="current-password"
                 required
-                className="w-full pl-9 pr-3 py-2 text-xs border border-rm-border rounded focus:outline-none focus:ring-1 focus:ring-rm-red"
+                className="w-full pl-9 pr-10 py-2 text-xs border border-rm-border rounded focus:outline-none focus:ring-1 focus:ring-rm-red"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-2.5 top-2.5 text-rm-muted hover:text-rm-ink p-0.5"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
             </div>
           </div>
 
@@ -103,13 +124,15 @@ const AdminLogin = () => {
           </button>
         </form>
 
-        {/* Quick Credentials Info for Demo/Evaluation */}
-        <div className="p-4 bg-rm-bg border-t border-rm-border text-[11px] text-rm-muted">
-          <p className="font-bold text-rm-ink mb-1">Demonstration Staff Credentials:</p>
-          <div className="space-y-0.5 font-mono">
-            <div>Super Admin: <span className="text-rm-red font-bold">admin@rastramanthan.com</span> / Admin@12345</div>
-            <div>Editor: <span className="text-rm-red font-bold">editor@rastramanthan.com</span> / Editor@12345</div>
-            <div>Reporter: <span className="text-rm-red font-bold">reporter@rastramanthan.com</span> / Reporter@12345</div>
+        {/* Security Notice (No credentials exposed on login page) */}
+        <div className="p-4 bg-rm-bg border-t border-rm-border text-[11px] text-rm-muted flex items-start gap-2.5">
+          <ShieldCheck size={16} className="text-rm-red shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold text-rm-ink">Protected Editorial Portal</p>
+            <p className="mt-0.5 leading-relaxed">
+              Sign in with your assigned staff email and password. Once signed in, you can update your credentials in{' '}
+              <span className="font-semibold text-rm-ink">My Credentials</span>, or contact your Super Administrator for password resets.
+            </p>
           </div>
         </div>
       </div>
@@ -118,4 +141,3 @@ const AdminLogin = () => {
 };
 
 export default AdminLogin;
-

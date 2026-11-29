@@ -48,7 +48,7 @@ const RastraManthanTV = () => {
               <h3 className="text-xl sm:text-2xl font-serif font-black tracking-tight text-white flex items-center gap-2">
                 <span>{t('sections.rastramanthanTV')}</span>
                 <span className="text-xs bg-rm-red font-sans font-bold px-2 py-0.5 rounded uppercase">
-                  Broadcast
+                  {lang === 'hi' ? 'प्रसारण' : 'Broadcast'}
                 </span>
               </h3>
               <p className="text-xs text-[#A5A9B0] mt-0.5">
@@ -105,7 +105,7 @@ const RastraManthanTV = () => {
                         <PlayCircle size={28} />
                       </div>
                       <span className="text-xs font-bold uppercase tracking-wider text-white bg-black/60 px-2.5 py-1 rounded">
-                        {currentVideo.duration || 'प्राइम वीडियो'}
+                        {currentVideo.duration || (lang === 'hi' ? 'प्राइम वीडियो' : 'Prime Video')}
                       </span>
                     </div>
                     <h4 className="text-lg sm:text-2xl font-serif font-bold text-white leading-snug line-clamp-2">

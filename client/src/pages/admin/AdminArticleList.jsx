@@ -13,24 +13,33 @@ import {
   CheckCircle,
   Clock,
   AlertCircle,
+  Star,
+  Globe,
+  Sparkles,
 } from 'lucide-react';
 
 const AdminArticleList = () => {
   const { hasRole } = useAuth();
   const [articles, setArticles] = useState([]);
   const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
+  const [demoFilter, setDemoFilter] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
   const fetchArticles = () => {
     setLoading(true);
+    const params = { status: statusFilter, search, page, limit: 15 };
+    if (demoFilter) params.isDemoContent = demoFilter;
+
     articleService
-      .getAdminArticles({ status: statusFilter, search, page, limit: 15 })
+      .getAdminArticles(params)
       .then((res) => {
         setArticles(res.articles || []);
         setTotal(res.total || 0);
+        setTotalPages(res.totalPages || 1);
       })
       .catch((err) => {
         console.error('Failed to load admin articles:', err);
@@ -42,7 +51,7 @@ const AdminArticleList = () => {
 
   useEffect(() => {
     fetchArticles();
-  }, [statusFilter, page]);
+  }, [statusFilter, demoFilter, page]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -58,6 +67,25 @@ const AdminArticleList = () => {
       } catch (err) {
         alert(err.response?.data?.message || 'Delete failed');
       }
+    }
+  };
+
+  const handleToggleFeatured = async (art) => {
+    try {
+      await articleService.updateArticle(art._id, { isEditorPick: !art.isEditorPick });
+      fetchArticles();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to update featured status');
+    }
+  };
+
+  const handleTogglePublish = async (art) => {
+    const nextStatus = art.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+    try {
+      await articleService.updateArticle(art._id, { status: nextStatus });
+      fetchArticles();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to update publish status');
     }
   };
 
@@ -111,24 +139,40 @@ const AdminArticleList = () => {
           </button>
         </form>
 
-        {/* Status Filters */}
-        <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto text-xs">
-          {['', 'PUBLISHED', 'DRAFT', 'PENDING_REVIEW', 'SCHEDULED'].map((st) => (
-            <button
-              key={st}
-              onClick={() => {
-                setStatusFilter(st);
-                setPage(1);
-              }}
-              className={`px-3 py-1.5 rounded font-medium whitespace-nowrap transition-colors ${
-                statusFilter === st
-                  ? 'bg-rm-ink text-white font-bold'
-                  : 'bg-rm-bg text-rm-muted hover:text-rm-ink border border-rm-border'
-              }`}
-            >
-              {st || 'All Status'}
-            </button>
-          ))}
+        {/* Status & Content Origin Filters */}
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto text-xs">
+          <div className="flex items-center gap-1.5 overflow-x-auto">
+            {['', 'PUBLISHED', 'DRAFT', 'PENDING_REVIEW', 'SCHEDULED'].map((st) => (
+              <button
+                key={st}
+                onClick={() => {
+                  setStatusFilter(st);
+                  setPage(1);
+                }}
+                className={`px-3 py-1.5 rounded font-medium whitespace-nowrap transition-colors ${
+                  statusFilter === st
+                    ? 'bg-rm-ink text-white font-bold'
+                    : 'bg-rm-bg text-rm-muted hover:text-rm-ink border border-rm-border'
+                }`}
+              >
+                {st || 'All Status'}
+              </button>
+            ))}
+          </div>
+
+          <select
+            value={demoFilter}
+            onChange={(e) => {
+              setDemoFilter(e.target.value);
+              setPage(1);
+            }}
+            className="px-2.5 py-1.5 rounded border border-rm-border bg-rm-bg text-xs font-medium text-rm-ink"
+            aria-label="Filter by content type"
+          >
+            <option value="">All Content</option>
+            <option value="true">Sample Articles Only</option>
+            <option value="false">Editorial Only</option>
+          </select>
         </div>
       </div>
 
@@ -167,17 +211,36 @@ const AdminArticleList = () => {
                 return (
                   <tr key={art._id} className="hover:bg-rm-bg/60 transition-colors">
                     <td className="p-3.5 max-w-sm">
-                      <div className="font-bold text-rm-ink text-xs line-clamp-1">
-                        {titleHi || titleEn || art.slug}
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-bold text-rm-ink text-xs line-clamp-1">
+                          {titleHi || titleEn || art.slug}
+                        </span>
                       </div>
                       {titleEn && titleHi && (
                         <div className="text-[11px] text-rm-muted line-clamp-1 italic mt-0.5">
                           {titleEn}
                         </div>
                       )}
-                      <span className="text-[10px] font-mono text-rm-muted block mt-0.5">
-                        /{art.slug}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span className="text-[10px] font-mono text-rm-muted">
+                          /{art.slug}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-bold uppercase">
+                          {art.primaryLanguage === 'both' ? 'HI/EN' : (art.primaryLanguage || 'hi').toUpperCase()}
+                        </span>
+                        {art.isDemoContent && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9px] font-bold uppercase">
+                            <Sparkles size={9} />
+                            Sample
+                          </span>
+                        )}
+                        {(art.isEditorPick || art.isLeadStory) && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-bold uppercase">
+                            <Star size={9} />
+                            Featured
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="p-3.5">
                       <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rm-bg border border-rm-border text-rm-ink">
@@ -200,7 +263,7 @@ const AdminArticleList = () => {
                       {art.viewsCount?.toLocaleString() || 0}
                     </td>
                     <td className="p-3.5 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-1.5">
                         {art.status === 'PUBLISHED' && (
                           <a
                             href={`/news/${art.slug}`}
@@ -211,6 +274,32 @@ const AdminArticleList = () => {
                           >
                             <ExternalLink size={14} />
                           </a>
+                        )}
+                        {hasRole('SUPER_ADMIN', 'EDITOR') && (
+                          <>
+                            <button
+                              onClick={() => handleToggleFeatured(art)}
+                              className={`p-1.5 rounded ${
+                                art.isEditorPick
+                                  ? 'text-amber-600 bg-amber-50 hover:bg-amber-100'
+                                  : 'text-rm-muted hover:text-amber-600 hover:bg-amber-50'
+                              }`}
+                              title={art.isEditorPick ? 'Unfeature article' : 'Feature article'}
+                            >
+                              <Star size={14} fill={art.isEditorPick ? 'currentColor' : 'none'} />
+                            </button>
+                            <button
+                              onClick={() => handleTogglePublish(art)}
+                              className={`p-1.5 rounded ${
+                                art.status === 'PUBLISHED'
+                                  ? 'text-green-700 bg-green-50 hover:bg-green-100'
+                                  : 'text-rm-muted hover:text-green-700 hover:bg-green-50'
+                              }`}
+                              title={art.status === 'PUBLISHED' ? 'Unpublish (move to Draft)' : 'Publish article'}
+                            >
+                              <Globe size={14} />
+                            </button>
+                          </>
                         )}
                         <Link
                           to={`/admin/articles/edit/${art._id}`}
@@ -237,6 +326,31 @@ const AdminArticleList = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between bg-white border border-rm-border px-4 py-3 rounded shadow-sm text-xs">
+          <span className="text-rm-muted">
+            Page {page} of {totalPages} ({total} total articles)
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="px-3 py-1.5 border border-rm-border rounded font-bold disabled:opacity-40 hover:bg-rm-bg"
+            >
+              Previous
+            </button>
+            <button
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="px-3 py-1.5 border border-rm-border rounded font-bold disabled:opacity-40 hover:bg-rm-bg"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

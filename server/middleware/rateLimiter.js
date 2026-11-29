@@ -15,12 +15,13 @@ const apiLimiter = rateLimit({
 // Stricter rate limiter for authentication routes (login / reset)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20, // 20 login attempts per 15 minutes
+  max: 15, // 15 login attempts per 15 minutes
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     success: false,
-    message: 'Too many authentication attempts. Please try again after 15 minutes.',
+    message: 'Too many failed authentication attempts. Please try again after 15 minutes.',
   },
 });
 
