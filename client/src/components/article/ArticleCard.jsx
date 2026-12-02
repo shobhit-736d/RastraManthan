@@ -6,6 +6,7 @@ import {
   FALLBACK_EDITORIAL_IMAGE,
   getLocalizedArticleField,
   handleArticleImageError,
+  resolveMediaUrl,
 } from '../../utils/helpers';
 import { Clock, ArrowRight } from 'lucide-react';
 
@@ -22,7 +23,7 @@ const ArticleCard = ({ article, horizontal = false, showExcerpt = true }) => {
     ? (article.author?.name?.hi || article.author?.name?.en)
     : (article.author?.name?.en || article.author?.name?.hi);
   const timeAgo = formatRelativeTime(article.publishedAt, lang);
-  const imageSrc = article.featuredImage || FALLBACK_EDITORIAL_IMAGE;
+  const imageSrc = resolveMediaUrl(article.featuredImage, FALLBACK_EDITORIAL_IMAGE);
 
   if (horizontal) {
     return (

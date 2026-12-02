@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { articleService } from '../../services/articleService';
 import { Search, X, ArrowRight, Clock, FileText } from 'lucide-react';
+import { resolveMediaUrl } from '../../utils/helpers';
 
 const SearchModal = ({ isOpen, onClose }) => {
   const { lang, t } = useLanguage();
@@ -111,7 +112,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                       >
                         {art.featuredImage && (
                           <img
-                            src={art.featuredImage}
+                            src={resolveMediaUrl(art.featuredImage)}
                             alt=""
                             className="w-16 h-12 object-cover rounded shrink-0 border border-rm-border"
                           />

@@ -22,14 +22,23 @@ const startServer = async () => {
   });
 
   server.listen(PORT, () => {
+    const publicBaseUrl = String(
+      process.env.RENDER_EXTERNAL_URL ||
+        (process.env.NODE_ENV === 'production'
+          ? 'https://rastramanthan-api.onrender.com'
+          : `http://localhost:${PORT}`)
+    )
+      .trim()
+      .replace(/\/+$/, '');
+
     console.log(`=======================================================`);
     console.log(`  RASTRAMANTHAN (राष्ट्र मंथन) - Digital News Media Platform`);
     console.log(`  Backend Server running on port ${PORT}`);
     console.log(`  Environment: ${process.env.NODE_ENV || 'development'}`);
-    console.log(`  API Base: http://localhost:${PORT}/api/v1`);
-    console.log(`  Health Check: http://localhost:${PORT}/api/health`);
-    console.log(`  Sitemap: http://localhost:${PORT}/sitemap.xml`);
-    console.log(`  Google News Sitemap: http://localhost:${PORT}/news-sitemap.xml`);
+    console.log(`  API Base: ${publicBaseUrl}/api/v1`);
+    console.log(`  Health Check: ${publicBaseUrl}/api/health`);
+    console.log(`  Sitemap: ${publicBaseUrl}/sitemap.xml`);
+    console.log(`  Google News Sitemap: ${publicBaseUrl}/news-sitemap.xml`);
     console.log(`=======================================================`);
   });
 

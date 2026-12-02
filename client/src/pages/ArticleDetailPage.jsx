@@ -9,7 +9,7 @@ import FontSizeControls from '../components/article/FontSizeControls';
 import RelatedArticles from '../components/article/RelatedArticles';
 import CommentsSection from '../components/article/CommentsSection';
 import AdBanner from '../components/common/AdBanner';
-import { FALLBACK_EDITORIAL_IMAGE, handleArticleImageError } from '../utils/helpers';
+import { FALLBACK_EDITORIAL_IMAGE, handleArticleImageError, resolveMediaUrl } from '../utils/helpers';
 import { Clock, User, AlertTriangle, ChevronRight, Languages, Eye } from 'lucide-react';
 
 const ArticleDetailPage = () => {
@@ -214,7 +214,7 @@ const ArticleDetailPage = () => {
         {/* 8. Featured Photography & Caption */}
         <figure className="my-6">
           <img
-            src={article.featuredImage || FALLBACK_EDITORIAL_IMAGE}
+            src={resolveMediaUrl(article.featuredImage, FALLBACK_EDITORIAL_IMAGE)}
             alt={title || ''}
             onError={handleArticleImageError}
             className="w-full h-auto max-h-[500px] object-cover rounded border border-rm-border"

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { adService } from '../../services/adService';
-import { handleArticleImageError } from '../../utils/helpers';
+import { handleArticleImageError, resolveMediaUrl } from '../../utils/helpers';
 
 const PLACEMENT_CLASSES = {
   header_top: 'w-full max-w-[728px] max-h-[110px]',
@@ -65,7 +65,7 @@ const AdBanner = ({ placement = 'header_top', className = '' }) => {
         className="inline-block overflow-hidden border border-rm-border hover:opacity-95 transition-opacity bg-white relative group"
       >
         <img
-          src={ad.imageUrl}
+          src={resolveMediaUrl(ad.imageUrl)}
           alt={localizedTitle || t('common.advertisement')}
           onError={handleArticleImageError}
           className={`${PLACEMENT_CLASSES[placement] || 'max-w-full h-auto'} object-cover`}

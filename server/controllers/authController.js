@@ -34,11 +34,12 @@ const generateTokens = (user) => {
 // Set cookies helper
 const setAuthCookies = (res, accessToken, refreshToken) => {
   const isProduction = process.env.NODE_ENV === 'production';
+  const sameSitePolicy = isProduction ? 'none' : 'lax';
 
   res.cookie('rm_access_token', accessToken, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'strict' : 'lax',
+    sameSite: sameSitePolicy,
     maxAge: 24 * 60 * 60 * 1000, // 1 day
   });
 
@@ -46,7 +47,7 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
     res.cookie('rm_refresh_token', refreshToken, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? 'strict' : 'lax',
+      sameSite: sameSitePolicy,
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
   }
@@ -54,8 +55,14 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
 
 // Clear cookies helper
 const clearAuthCookies = (res) => {
-  res.clearCookie('rm_access_token');
-  res.clearCookie('rm_refresh_token');
+  const isProduction = process.env.NODE_ENV === 'production';
+  const cookieOpts = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
+  };
+  res.clearCookie('rm_access_token', cookieOpts);
+  res.clearCookie('rm_refresh_token', cookieOpts);
 };
 
 /**

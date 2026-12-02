@@ -49,7 +49,11 @@ export const getShareUrls = (url, title) => {
   };
 };
 
-export const FALLBACK_EDITORIAL_IMAGE = '/images/editorial-fallback.jpg';
+import { resolveMediaUrl } from '../config/env';
+
+export { resolveMediaUrl };
+
+export const FALLBACK_EDITORIAL_IMAGE = '/images/editorial-fallback.svg';
 
 export const getLocalizedArticleField = (translations, lang, field) => {
   const primary = translations?.[lang]?.[field];

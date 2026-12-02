@@ -6,7 +6,7 @@ import { adminService } from '../../services/adminService';
 import { useAuth } from '../../context/AuthContext';
 import TipTapEditor from '../../components/admin/TipTapEditor';
 import MediaUploadModal from '../../components/admin/MediaUploadModal';
-import { slugifyText } from '../../utils/helpers';
+import { slugifyText, resolveMediaUrl } from '../../utils/helpers';
 import {
   Save,
   CheckCircle,
@@ -653,7 +653,7 @@ const AdminArticleEditor = () => {
 
             {featuredImage && (
               <div className="relative aspect-video rounded overflow-hidden border border-rm-border">
-                <img src={featuredImage} alt="" className="w-full h-full object-cover" />
+                <img src={resolveMediaUrl(featuredImage)} alt="" className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => setFeaturedImage('')}

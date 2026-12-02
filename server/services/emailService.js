@@ -214,7 +214,14 @@ class EmailService {
       });
     }
 
-    const siteUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const siteUrl = String(
+      process.env.CLIENT_URL ||
+        (process.env.NODE_ENV === 'production'
+          ? 'https://rastramanthan.onrender.com'
+          : 'http://localhost:5173')
+    )
+      .trim()
+      .replace(/\/+$/, '');
     const unsubUrl = `${siteUrl}/newsletter/unsubscribe?token=${unsubscribeToken}`;
     const subject =
       language === 'hi'

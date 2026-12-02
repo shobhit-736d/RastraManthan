@@ -6,6 +6,7 @@ import {
   FALLBACK_EDITORIAL_IMAGE,
   getLocalizedArticleField,
   handleArticleImageError,
+  resolveMediaUrl,
 } from '../../utils/helpers';
 import { Clock, User } from 'lucide-react';
 
@@ -31,7 +32,7 @@ const HeroLeadStory = ({ article }) => {
         <div className="lg:col-span-7 overflow-hidden relative">
           <Link to={`/news/${article.slug}`} className="block overflow-hidden relative">
             <img
-              src={article.featuredImage || FALLBACK_EDITORIAL_IMAGE}
+              src={resolveMediaUrl(article.featuredImage, FALLBACK_EDITORIAL_IMAGE)}
               alt={title || ''}
               onError={handleArticleImageError}
               className="w-full h-72 sm:h-96 object-cover transform group-hover:scale-[1.02] transition-transform duration-500 ease-out"

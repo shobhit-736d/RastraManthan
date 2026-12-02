@@ -38,23 +38,34 @@ app.use(
   helmet({
     contentSecurityPolicy: false, // Let frontend load necessary Google Fonts, YouTube embeds, and media
     crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' }, // Allow frontend static site to load /uploads assets
   })
 );
 
 // CORS configuration
-const allowedOrigins = [
-  process.env.CLIENT_URL || 'http://localhost:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:5173',
-];
+const normalizeOrigin = (url = '') => String(url).trim().replace(/\/+$/, '');
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      normalizeOrigin(process.env.CLIENT_URL),
+      'https://rastramanthan.onrender.com',
+      'http://localhost:5173',
+      'http://localhost:3000',
+      'http://127.0.0.1:5173',
+    ].filter(Boolean)
+  )
+);
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const normalized = normalizeOrigin(origin);
+      if (!origin || allowedOrigins.includes(normalized)) {
+        callback(null, true);
+      } else if (process.env.NODE_ENV !== 'production') {
         callback(null, true);
       } else {
-        callback(null, true); // Allow all in dev mode or specify exact origins in production
+        callback(new Error('Not allowed by CORS'));
       }
     },
     credentials: true,

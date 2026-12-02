@@ -1,13 +1,18 @@
 const Article = require('../models/Article');
 const Category = require('../models/Category');
 
+const getSiteBaseUrl = () =>
+  String(process.env.CLIENT_URL || 'https://rastramanthan.onrender.com')
+    .trim()
+    .replace(/\/+$/, '');
+
 /**
  * @desc Generate standard XML sitemap
  * @route GET /sitemap.xml
  */
 exports.getSitemapXml = async (req, res, next) => {
   try {
-    const baseUrl = process.env.CLIENT_URL || 'https://rastramanthan.com';
+    const baseUrl = getSiteBaseUrl();
 
     const [articles, categories] = await Promise.all([
       Article.find({ status: 'PUBLISHED', publishedAt: { $lte: new Date() } })
@@ -71,7 +76,7 @@ exports.getSitemapXml = async (req, res, next) => {
  */
 exports.getGoogleNewsSitemapXml = async (req, res, next) => {
   try {
-    const baseUrl = process.env.CLIENT_URL || 'https://rastramanthan.com';
+    const baseUrl = getSiteBaseUrl();
 
     // Google News sitemap accepts articles published in the last 48 hours
     const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
@@ -133,7 +138,7 @@ exports.getGoogleNewsSitemapXml = async (req, res, next) => {
  * @route GET /robots.txt
  */
 exports.getRobotsTxt = (req, res) => {
-  const baseUrl = process.env.CLIENT_URL || 'https://rastramanthan.com';
+  const baseUrl = getSiteBaseUrl();
   const txt = `User-agent: *
 Allow: /
 Disallow: /admin/

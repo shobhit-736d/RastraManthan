@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import MediaUploadModal from '../../components/admin/MediaUploadModal';
-import { copyToClipboard } from '../../utils/helpers';
+import { copyToClipboard, resolveMediaUrl } from '../../utils/helpers';
 import { Image, Upload, Search, Trash2, Copy, Check } from 'lucide-react';
 
 const AdminMedia = () => {
@@ -110,7 +110,7 @@ const AdminMedia = () => {
             >
               <div className="relative aspect-square w-full bg-rm-bg overflow-hidden">
                 <img
-                  src={item.url}
+                  src={resolveMediaUrl(item.url)}
                   alt={item.altText || ''}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                   loading="lazy"
