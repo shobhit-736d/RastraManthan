@@ -19,7 +19,7 @@ build/
 
 # Local database data
 server/data/
-data/
+/data/
 *.wt
 mongod.lock
 
